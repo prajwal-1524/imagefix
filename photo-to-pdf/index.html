@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Photo to PDF Converter Online – JPG, PNG to PDF – ImageFix</title>
+  <meta name="description" content="Convert photos to PDF online for free. Combine multiple JPG, PNG or WebP images into one PDF in seconds. No upload, 100% private.">
+  <link rel="canonical" href="https://imagefix.com/photo-to-pdf/">
+  <meta property="og:title" content="Free Photo to PDF Converter Online – ImageFix">
+  <meta property="og:description" content="Combine multiple photos into one PDF online for free. Fast and private.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; align-items: center; }
+    select { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+    #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 16px; }
+    .thumb { background: #f3f4f6; border-radius: 8px; padding: 6px; text-align: center; font-size: .75rem; position: relative; }
+    .thumb img { width: 100%; height: 100px; object-fit: cover; margin: 0; border-radius: 6px; }
+    .thumb .tools { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+    .thumb button { margin: 0; padding: 2px 8px; font-size: .85rem; border-radius: 6px; }
+    .thumb .del { background: #dc2626; }
+    .thumb span.name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="../index.html">Image<span>Fix</span></a>
+    <nav>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Photo to PDF Converter</h1>
+    <p>Combine one or more photos into a single PDF. Your photos never leave your device.</p>
+
+    <div class="card">
+      <input type="file" id="file" accept="image/*" multiple>
+
+      <div class="row">
+        <label>Page size:
+          <select id="pagesize">
+            <option value="a4">A4</option>
+            <option value="letter">US Letter</option>
+            <option value="fit">Fit to image</option>
+          </select>
+        </label>
+
+        <label>Orientation:
+          <select id="orient">
+            <option value="auto">Auto</option>
+            <option value="p">Portrait</option>
+            <option value="l">Landscape</option>
+          </select>
+        </label>
+
+        <label>Margin:
+          <select id="margin">
+            <option value="0">None</option>
+            <option value="10" selected>Small</option>
+            <option value="20">Big</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="list"></div>
+
+      <button id="make">Create PDF</button>
+      <p id="info"></p>
+
+      <div id="result" style="display:none">
+        <a id="dl" class="btn" download="imagefix.pdf">Download PDF</a>
+        <iframe id="pdfview" style="width:100%; height:500px; border:1px solid #e5e7eb; border-radius:8px; margin-top:16px;"></iframe>
+      </div>
+    </div>
+
+    <section class="seo">
+      <h2>How to convert photos to PDF</h2>
+      <ol>
+        <li>Click <b>Choose Files</b> and select one or more photos.</li>
+        <li>Reorder them with the arrow buttons, or remove any you don't need.</li>
+        <li>Choose page size, orientation and margin, then click <b>Create PDF</b>.</li>
+        <li>Check the preview and click <b>Download PDF</b>.</li>
+      </ol>
+
+      <h2>Why use ImageFix to make a PDF from images?</h2>
+      <ul>
+        <li>Combine many JPG, PNG or WebP photos into one PDF.</li>
+        <li>Choose A4, US Letter, or a page that fits each image.</li>
+        <li>Private: your photos stay on your device.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <details><summary>How do I combine multiple photos into one PDF?</summary>
+        <p>Select all your photos at once, put them in the order you want, and click Create PDF. Each photo becomes one page.</p></details>
+      <details><summary>Can I change the order of the pages?</summary>
+        <p>Yes. Use the left and right arrow buttons under each photo before creating the PDF.</p></details>
+      <details><summary>Is there a limit on the number of photos?</summary>
+        <p>There is no fixed limit, but very large batches of high-resolution photos can be slow on older devices.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </p>
+    <p>© 2026 ImageFix. Free online photo tools. Most tools run in your browser, so your photos stay on your device.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const { jsPDF } = window.jspdf;
+    let items = [];  // { file, url, img }
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      items.forEach((it, i) => {
+        const d = document.createElement('div');
+        d.className = 'thumb';
+        d.innerHTML =
+          '<img src="' + it.url + '">' +
+          '<span class="name">' + (i + 1) + '. ' + it.file.name.replace(/</g, '&lt;') + '</span>' +
+          '<div class="tools">' +
+            '<button data-a="left" data-i="' + i + '">←</button>' +
+            '<button data-a="right" data-i="' + i + '">→</button>' +
+            '<button class="del" data-a="del" data-i="' + i + '">✕</button>' +
+          '</div>';
+        list.appendChild(d);
+      });
+    }
+
+    document.getElementById('list').addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const i = parseInt(b.dataset.i), a = b.dataset.a;
+      if (a === 'del') items.splice(i, 1);
+      if (a === 'left' && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
+      if (a === 'right' && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
+      render();
+    });
+
+    function loadImage(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => res({ file, url, img });
+        img.onerror = () => rej(new Error('Cannot read ' + file.name));
+        img.src = url;
+      });
+    }
+
+    document.getElementById('file').addEventListener('change', async function (e) {
+      const files = Array.from(e.target.files);
+      for (const f of files) {
+        try { items.push(await loadImage(f)); } catch (err) { alert(err.message); }
+      }
+      e.target.value = '';
+      render();
+    });
+
+    // Convert any image to a JPEG data URL (smaller PDF, handles PNG/WebP)
+    function toJpegData(img) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff';           // white behind transparent PNGs
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0);
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+
+    document.getElementById('make').addEventListener('click', function () {
+      if (!items.length) return alert('Choose at least one photo first');
+
+      const size = document.getElementById('pagesize').value;
+      const orient = document.getElementById('orient').value;
+      const margin = parseInt(document.getElementById('margin').value);
+      let pdf = null;
+
+      items.forEach((it, idx) => {
+        const iw = it.img.naturalWidth, ih = it.img.naturalHeight;
+        let o = orient === 'auto' ? (iw > ih ? 'l' : 'p') : orient;
+        let pw, ph;
+
+        if (size === 'fit') {
+          // page = image size in points (px * 0.75), plus margins
+          pw = iw * 0.75 + margin * 2;
+          ph = ih * 0.75 + margin * 2;
+          o = pw > ph ? 'l' : 'p';
+        }
+
+        if (idx === 0) {
+          pdf = size === 'fit'
+            ? new jsPDF({ orientation: o, unit: 'pt', format: [pw, ph] })
+            : new jsPDF({ orientation: o, unit: 'pt', format: size });
+        } else {
+          size === 'fit' ? pdf.addPage([pw, ph], o) : pdf.addPage(size, o);
+        }
+
+        const PW = pdf.internal.pageSize.getWidth();
+        const PH = pdf.internal.pageSize.getHeight();
+        const maxW = PW - margin * 2;
+        const maxH = PH - margin * 2;
+        const scale = Math.min(maxW / iw, maxH / ih);
+        const w = iw * scale, h = ih * scale;
+
+        pdf.addImage(toJpegData(it.img), 'JPEG', (PW - w) / 2, (PH - h) / 2, w, h);
+      });
+
+      // Don't auto-save: show a preview and let the user click Download
+      const blob = pdf.output('blob');
+      const url = URL.createObjectURL(blob);
+
+      document.getElementById('dl').href = url;
+      document.getElementById('pdfview').src = url;
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('info').textContent =
+        'Done! ' + items.length + ' page(s), ' + (blob.size / 1024).toFixed(0) + ' KB. Preview below.';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Passport Size Photo Maker Online – ImageFix</title>
+  <meta name="description" content="Make passport size photos online for free. Crop, resize to 35x45 mm or 2x2 inch, change background color, and reduce size to 50 KB or 100 KB.">
+  <link rel="canonical" href="https://imagefix.com/passport-photo/">
+  <meta property="og:title" content="Free Passport Size Photo Maker Online – ImageFix">
+  <meta property="og:description" content="Make passport size photos online. Crop, resize, change background and set a file size limit.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; align-items: center; }
+    select, input[type=number] { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+    #stage { max-width: 100%; height: auto; border: 2px dashed #9ca3af; border-radius: 8px;
+             cursor: grab; touch-action: none; background: #fff; display: block; margin-top: 16px; }
+    #stage:active { cursor: grabbing; }
+    .hint { font-size: .9rem; color: #6b7280; margin-top: 8px; }
+    .btn2 { background: #6b7280; }
+    .btn2:hover { background: #4b5563; }
+    #result { margin-top: 16px; }
+    #result img { max-height: 300px; border: 1px solid #e5e7eb; }
+    #cutbox { display: none; margin-top: 12px; }
+    #cut { max-height: 220px; border: 1px solid #e5e7eb; border-radius: 8px; margin: 0;
+           background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),
+                             linear-gradient(-45deg,#ccc 25%,transparent 25%),
+                             linear-gradient(45deg,transparent 75%,#ccc 75%),
+                             linear-gradient(-45deg,transparent 75%,#ccc 75%);
+           background-size: 16px 16px;
+           background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="../index.html">Image<span>Fix</span></a>
+    <nav>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Passport Size Photo Maker</h1>
+    <p>Upload a photo, position your face, choose a background color and download.</p>
+
+    <div class="card">
+      <input type="file" id="file" accept="image/*">
+
+      <div class="row">
+        <label>Size:
+          <select id="size">
+            <option value="413,531">35 × 45 mm (413 × 531 px)</option>
+            <option value="600,600">2 × 2 inch (600 × 600 px)</option>
+            <option value="472,591">40 × 50 mm (472 × 591 px)</option>
+            <option value="354,472">30 × 40 mm (354 × 472 px)</option>
+            <option value="531,531">45 × 45 mm (531 × 531 px)</option>
+          </select>
+        </label>
+
+        <label>Background:
+          <input type="color" id="bg" value="#ffffff">
+        </label>
+
+        <label>Max file size (KB, optional):
+          <input type="number" id="maxkb" min="10" placeholder="e.g. 50" style="width:110px">
+        </label>
+      </div>
+
+      <div class="row">
+        <label>Zoom: <input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
+      </div>
+
+      <!-- Background removal controls: shown only when the Python backend is available -->
+      <div id="bgtools" style="display:none">
+        <div class="row">
+          <label>Cut-out quality:
+            <select id="model">
+              <option value="birefnet-portrait">Portrait AI (best for faces, slow)</option>
+              <option value="isnet-general-use+matting">Better (faster)</option>
+              <option value="isnet-general-use">Good (fast)</option>
+              <option value="u2net_human_seg">Basic (fastest)</option>
+            </select>
+          </label>
+          <button id="rmbg">Remove background</button>
+          <button id="orig" class="btn2">Use original</button>
+        </div>
+        <div id="cutbox">
+          <p class="hint">What the server returned (checkerboard = transparent):</p>
+          <img id="cut">
+        </div>
+      </div>
+      <p id="bginfo" class="hint"></p>
+
+      <canvas id="stage" width="413" height="531"></canvas>
+      <p class="hint">Drag the photo to position your face. Use the zoom slider to resize.</p>
+
+      <button id="make">Create Photo</button>
+      <p id="info"></p>
+
+      <div id="result" style="display:none">
+        <img id="out">
+        <br>
+        <a id="dl" class="btn" download="passport-photo.jpg">Download</a>
+      </div>
+    </div>
+
+    <section class="seo">
+      <h2>How to make a passport size photo online</h2>
+      <ol>
+        <li>Upload a clear photo where your face is visible and well lit.</li>
+        <li>Choose the size you need, for example 35 × 45 mm or 2 × 2 inch.</li>
+        <li>Choose a background color for any empty area around the photo.</li>
+        <li>Drag and zoom so your face is centered, then click <b>Create Photo</b>.</li>
+        <li>Optionally set a maximum file size (such as 50 KB) and download.</li>
+      </ol>
+
+      <h2>Tips for a good passport photo</h2>
+      <ul>
+        <li>Face the camera straight, with a neutral expression.</li>
+        <li>Use even lighting, without shadows on your face.</li>
+        <li>Take the photo against a plain, light wall, so you don't need to change the background.</li>
+        <li>Check the rules of the office you apply to, since requirements differ by country.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <details><summary>What is the size of a passport photo?</summary>
+        <p>It depends on the country. Common sizes are 35 × 45 mm (413 × 531 px at 300 DPI) and 2 × 2 inch (600 × 600 px). Always check the official requirements.</p></details>
+      <details><summary>How do I reduce a passport photo to 50 KB?</summary>
+        <p>Enter 50 in the max file size box and click Create Photo. The tool lowers the quality until the file fits.</p></details>
+      <details><summary>Is the photo accepted for official use?</summary>
+        <p>This tool resizes and crops to standard sizes, but each country has its own rules. Please check them before submitting.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </p>
+    <p>© 2026 ImageFix. Free online photo tools. Most tools run in your browser, so your photos stay on your device.</p>
+  </footer>
+
+  <script>
+    // Background removal only works where the Python backend runs (your computer for now).
+    const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const API = IS_LOCAL ? 'http://localhost:8001' : '';
+
+    if (API) {
+      document.getElementById('bgtools').style.display = 'block';
+    }
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const state = { img: null, original: null, zoom: 1, x: 0, y: 0 };
+    const note = document.getElementById('bginfo');
+
+    function baseScale() {
+      return Math.max(canvas.width / state.img.width, canvas.height / state.img.height);
+    }
+
+    function draw() {
+      ctx.fillStyle = document.getElementById('bg').value;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (!state.img) return;
+      const s = baseScale() * state.zoom;
+      const w = state.img.width * s;
+      const h = state.img.height * s;
+      ctx.drawImage(state.img, state.x - w / 2, state.y - h / 2, w, h);
+    }
+
+    function resetPosition() {
+      state.x = canvas.width / 2;
+      state.y = canvas.height / 2;
+      state.zoom = 1;
+      document.getElementById('zoom').value = 1;
+    }
+
+    function loadFromUrl(url) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = () => rej(new Error('Could not load image'));
+        img.src = url;
+      });
+    }
+
+    // Percentage of pixels that are (partly) transparent
+    function transparentPercent(img) {
+      const k = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k));
+      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let t = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] < 250) t++;
+      return Math.round((t / (d.length / 4)) * 100);
+    }
+
+    document.getElementById('file').addEventListener('change', async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = await loadFromUrl(URL.createObjectURL(file));
+      state.img = img;
+      state.original = img;
+      resetPosition();
+      draw();
+      note.textContent = API ? 'Photo loaded. Click "Remove background" if you want a new background.' : '';
+      document.getElementById('cutbox').style.display = 'none';
+    });
+
+    document.getElementById('size').addEventListener('change', function () {
+      const [w, h] = this.value.split(',').map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      resetPosition();
+      draw();
+    });
+
+    document.getElementById('bg').addEventListener('input', draw);
+    document.getElementById('zoom').addEventListener('input', function () {
+      state.zoom = parseFloat(this.value);
+      draw();
+    });
+
+    // ---- Background removal (calls the Python backend, local only for now) ----
+    document.getElementById('rmbg').addEventListener('click', async function () {
+      if (!API) return;
+      if (!state.original) return alert('Choose a photo first');
+      const model = document.getElementById('model').value;
+      note.textContent = '1/3 Sending photo to the server... (the first time with a model can take a few minutes)';
+      const t0 = performance.now();
+
+      try {
+        const src = state.original;
+        const k = Math.min(1, 1200 / Math.max(src.naturalWidth, src.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(src.naturalWidth * k);
+        c.height = Math.round(src.naturalHeight * k);
+        c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+
+        const fd = new FormData();
+        fd.append('file', blob, 'photo.jpg');
+        const r = await fetch(API + '/api/remove-bg?model=' + encodeURIComponent(model),
+                              { method: 'POST', body: fd });
+        note.textContent = '2/3 Server replied: HTTP ' + r.status;
+        if (!r.ok) {
+          let detail = '';
+          try { detail = (await r.json()).detail || ''; } catch (e) {}
+          throw new Error('Server error ' + r.status + (detail ? ' – ' + detail : ''));
+        }
+
+        const out = await r.blob();
+        const cutUrl = URL.createObjectURL(out);
+        const cutImg = await loadFromUrl(cutUrl);
+
+        document.getElementById('cut').src = cutUrl;
+        document.getElementById('cutbox').style.display = 'block';
+
+        const pct = transparentPercent(cutImg);
+        state.img = cutImg;
+        draw();
+
+        const secs = ((performance.now() - t0) / 1000).toFixed(1);
+        if (pct < 2) {
+          note.textContent = '3/3 Server answered in ' + secs + ' s, but only ' + pct +
+            '% of the photo is transparent, so nothing was cut out. Try another quality option.';
+        } else {
+          note.textContent = '3/3 Done in ' + secs + ' s. ' + pct +
+            '% of the photo is now transparent. Pick any background color above.';
+        }
+      } catch (err) {
+        note.textContent = 'Failed: ' + err.message +
+          '. Check that the backend is running (http://localhost:8001/api/health) and that this page is opened as localhost:8000.';
+      }
+    });
+
+    document.getElementById('orig').addEventListener('click', function () {
+      if (!state.original) return;
+      state.img = state.original;
+      draw();
+      note.textContent = 'Using the original photo.';
+    });
+
+    // ---- Drag to move (mouse + touch) ----
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!dragging || !state.img) return;
+      const rect = canvas.getBoundingClientRect();
+      const ratio = canvas.width / rect.width;
+      state.x += (e.clientX - lastX) * ratio;
+      state.y += (e.clientY - lastY) * ratio;
+      lastX = e.clientX; lastY = e.clientY;
+      draw();
+    });
+    canvas.addEventListener('pointerup', function () { dragging = false; });
+
+    // ---- Create + preview + download ----
+    function toBlob(q) {
+      return new Promise(res => canvas.toBlob(res, 'image/jpeg', q));
+    }
+
+    document.getElementById('make').addEventListener('click', async function () {
+      if (!state.img) return alert('Choose a photo first');
+      const maxKB = parseInt(document.getElementById('maxkb').value) || 0;
+      let q = 0.95;
+      let blob = await toBlob(q);
+
+      if (maxKB) {
+        while (blob.size > maxKB * 1024 && q > 0.1) {
+          q -= 0.05;
+          blob = await toBlob(q);
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      document.getElementById('out').src = url;
+      document.getElementById('dl').href = url;
+      document.getElementById('result').style.display = 'block';
+
+      let msg = 'Ready: ' + canvas.width + '×' + canvas.height + ' px, ' + (blob.size / 1024).toFixed(0) + ' KB';
+      if (maxKB && blob.size > maxKB * 1024) {
+        msg += ' (could not reach ' + maxKB + ' KB. Try a larger limit or a smaller size.)';
+      }
+      document.getElementById('info').textContent = msg;
+    });
+
+    draw();
+  </script>
+</body>
+</html>

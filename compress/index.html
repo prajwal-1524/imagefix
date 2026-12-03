@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Image Compressor Online – Reduce Photo Size to KB – ImageFix</title>
+  <meta name="description" content="Compress JPG, PNG and WebP images online for free. Reduce photo size to 50 KB, 100 KB or any size in seconds. No upload, 100% private.">
+  <link rel="canonical" href="https://imagefix.com/compress/">
+  <meta property="og:title" content="Free Image Compressor Online – ImageFix">
+  <meta property="og:description" content="Compress JPG, PNG and WebP images online for free. Fast and private.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; align-items: center; }
+    select, input[type=number] { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+    #results { margin-top: 16px; }
+    .res { display: flex; align-items: center; gap: 12px; background: #f3f4f6; border-radius: 8px;
+           padding: 8px; margin-top: 8px; }
+    .res img { width: 60px; height: 60px; object-fit: cover; margin: 0; border-radius: 6px; }
+    .res .meta { flex: 1; font-size: .9rem; overflow: hidden; }
+    .res .meta b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .res .btn { margin: 0; padding: 6px 14px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="../index.html">Image<span>Fix</span></a>
+    <nav>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Free Image Compressor</h1>
+    <p>Reduce photo size in seconds. Your photos never leave your device.</p>
+
+    <div class="card">
+      <input type="file" id="file" accept="image/*" multiple>
+
+      <div class="row">
+        <label>Mode:
+          <select id="mode">
+            <option value="quality">By quality</option>
+            <option value="size">To a target size (KB)</option>
+          </select>
+        </label>
+
+        <label id="qbox">Quality:
+          <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.7">
+          <span id="qval">70%</span>
+        </label>
+
+        <label id="sbox" style="display:none">Target size:
+          <input type="number" id="kb" min="5" value="100" style="width:100px"> KB
+        </label>
+      </div>
+
+      <button id="go">Compress</button>
+      <p id="info"></p>
+      <div id="results"></div>
+    </div>
+
+    <section class="seo">
+      <h2>How to compress an image online</h2>
+      <ol>
+        <li>Click <b>Choose File</b> and select one or more photos.</li>
+        <li>Pick <b>By quality</b>, or choose <b>To a target size</b> and enter a size like 50 KB or 100 KB.</li>
+        <li>Click <b>Compress</b>, then download each result.</li>
+      </ol>
+
+      <h2>Why use ImageFix to reduce photo size?</h2>
+      <ul>
+        <li><b>Fast:</b> results in seconds, with no waiting for uploads.</li>
+        <li><b>Private:</b> compression happens in your browser, so your photos are never uploaded.</li>
+        <li><b>Free:</b> no sign-up and no watermark.</li>
+        <li><b>Exact size:</b> compress to a target size for online forms that limit file size.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <details><summary>How do I compress a photo to 50 KB or 100 KB?</summary>
+        <p>Choose "To a target size", enter the number of KB, and click Compress. The tool lowers quality, and if needed the dimensions, until the file fits.</p></details>
+      <details><summary>Will compressing reduce the image quality?</summary>
+        <p>A little, because the file is stored with less detail. At around 70% quality the difference is usually hard to see.</p></details>
+      <details><summary>Are my photos uploaded to a server?</summary>
+        <p>No. Compression runs entirely in your browser, and your photos never leave your device.</p></details>
+      <details><summary>Which formats are supported?</summary>
+        <p>You can upload JPG, PNG and WebP images. The compressed output is saved as JPG.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </p>
+    <p>© 2026 ImageFix. Free online photo tools. Most tools run in your browser, so your photos stay on your device.</p>
+  </footer>
+
+  <script>
+    const modeEl = document.getElementById('mode');
+    const qualityEl = document.getElementById('quality');
+
+    function updateUI() {
+      const bySize = modeEl.value === 'size';
+      document.getElementById('qbox').style.display = bySize ? 'none' : 'inline';
+      document.getElementById('sbox').style.display = bySize ? 'inline' : 'none';
+      document.getElementById('qval').textContent = Math.round(qualityEl.value * 100) + '%';
+    }
+    modeEl.addEventListener('change', updateUI);
+    qualityEl.addEventListener('input', updateUI);
+    updateUI();
+
+    function loadImage(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => res({ img, url });
+        img.onerror = () => rej(new Error('Cannot read ' + file.name));
+        img.src = url;
+      });
+    }
+
+    function toBlob(canvas, q) {
+      return new Promise(res => canvas.toBlob(res, 'image/jpeg', q));
+    }
+
+    function drawScaled(img, scale) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff';               // JPG has no transparency
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    }
+
+    // Target size: binary search on quality; if still too big, shrink dimensions and retry
+    async function compressToSize(img, maxBytes) {
+      let scale = 1;
+      let best = null;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const canvas = drawScaled(img, scale);
+        let lo = 0.1, hi = 0.95;
+        let blob = await toBlob(canvas, lo);
+        if (blob.size > maxBytes) {       // even lowest quality is too big, so shrink dimensions
+          best = blob;
+          scale *= 0.8;
+          continue;
+        }
+        let ok = blob;
+        for (let i = 0; i < 7; i++) {
+          const mid = (lo + hi) / 2;
+          const b = await toBlob(canvas, mid);
+          if (b.size <= maxBytes) { ok = b; lo = mid; } else { hi = mid; }
+        }
+        return { blob: ok, reached: true };
+      }
+      return { blob: best, reached: false };
+    }
+
+    document.getElementById('go').addEventListener('click', async function () {
+      const files = Array.from(document.getElementById('file').files);
+      if (!files.length) return alert('Choose at least one image first');
+
+      const bySize = modeEl.value === 'size';
+      const results = document.getElementById('results');
+      const info = document.getElementById('info');
+      results.innerHTML = '';
+      info.textContent = 'Compressing...';
+
+      let done = 0;
+      for (const file of files) {
+        try {
+          const { img, url } = await loadImage(file);
+          let blob, note = '';
+
+          if (bySize) {
+            const maxBytes = (parseInt(document.getElementById('kb').value) || 100) * 1024;
+            const r = await compressToSize(img, maxBytes);
+            blob = r.blob;
+            if (!r.reached) note = ' (could not reach the target)';
+          } else {
+            blob = await toBlob(drawScaled(img, 1), parseFloat(qualityEl.value));
+          }
+
+          const outUrl = URL.createObjectURL(blob);
+          const newName = file.name.replace(/\.[^.]+$/, '') + '-compressed.jpg';
+
+          const row = document.createElement('div');
+          row.className = 'res';
+          row.innerHTML =
+            '<img src="' + outUrl + '">' +
+            '<div class="meta"><b></b>' +
+            (file.size / 1024).toFixed(0) + ' KB → ' + (blob.size / 1024).toFixed(0) + ' KB' + note + '</div>' +
+            '<a class="btn" download>Download</a>';
+          row.querySelector('b').textContent = newName;
+          const a = row.querySelector('a');
+          a.href = outUrl;
+          a.download = newName;
+          results.appendChild(row);
+
+          URL.revokeObjectURL(url);
+          done++;
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+      info.textContent = 'Done! ' + done + ' of ' + files.length + ' image(s) compressed.';
+    });
+  </script>
+</body>
+</html>

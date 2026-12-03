@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Image Converter Online – JPG, PNG, WebP – ImageFix</title>
+  <meta name="description" content="Convert images between JPG, PNG and WebP online for free. Fast, private, no upload. Convert multiple photos at once.">
+  <link rel="canonical" href="https://imagefix.com/convert/">
+  <meta property="og:title" content="Free Image Converter Online – ImageFix">
+  <meta property="og:description" content="Convert images between JPG, PNG and WebP online for free. Fast and private.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; align-items: center; }
+    select { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+    #results { margin-top: 16px; }
+    .res { display: flex; align-items: center; gap: 12px; background: #f3f4f6; border-radius: 8px;
+           padding: 8px; margin-top: 8px; }
+    .res img { width: 60px; height: 60px; object-fit: cover; margin: 0; border-radius: 6px; }
+    .res .meta { flex: 1; font-size: .9rem; overflow: hidden; }
+    .res .meta b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .res .btn { margin: 0; padding: 6px 14px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="../index.html">Image<span>Fix</span></a>
+    <nav>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Image Converter</h1>
+    <p>Convert photos to JPG, PNG or WebP in seconds. Your photos never leave your device.</p>
+
+    <div class="card">
+      <input type="file" id="file" accept="image/*" multiple>
+
+      <div class="row">
+        <label>Convert to:
+          <select id="format">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </label>
+
+        <label id="qlabel">Quality:
+          <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.9">
+          <span id="qval">90%</span>
+        </label>
+      </div>
+
+      <button id="go">Convert</button>
+      <p id="info"></p>
+      <div id="results"></div>
+    </div>
+
+    <section class="seo">
+      <h2>How to convert an image online</h2>
+      <ol>
+        <li>Click <b>Choose File</b> and select one or more images.</li>
+        <li>Choose the format you need: JPG, PNG or WebP.</li>
+        <li>Click <b>Convert</b> and download each converted file.</li>
+      </ol>
+
+      <h2>Which format should I choose?</h2>
+      <ul>
+        <li><b>JPG:</b> best for photos, with small files and wide support.</li>
+        <li><b>PNG:</b> best for logos and screenshots, and it keeps transparency.</li>
+        <li><b>WebP:</b> modern format with smaller files, great for websites.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <details><summary>How do I convert PNG to JPG?</summary>
+        <p>Upload your PNG, choose JPG, and click Convert. Transparent areas become white, because JPG doesn't support transparency.</p></details>
+      <details><summary>Can I convert several images at once?</summary>
+        <p>Yes. Select multiple files and each one gets its own download button.</p></details>
+      <details><summary>Is it free and private?</summary>
+        <p>Yes. It's free, and conversion happens in your browser, so your images are not uploaded.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </p>
+    <p>© 2026 ImageFix. Free online photo tools. Most tools run in your browser, so your photos stay on your device.</p>
+  </footer>
+
+  <script>
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+    const formatEl = document.getElementById('format');
+    const qualityEl = document.getElementById('quality');
+
+    // PNG is lossless, so the quality slider doesn't apply
+    function updateQuality() {
+      const isPng = formatEl.value === 'image/png';
+      document.getElementById('qlabel').style.display = isPng ? 'none' : 'inline';
+      document.getElementById('qval').textContent = Math.round(qualityEl.value * 100) + '%';
+    }
+    formatEl.addEventListener('change', updateQuality);
+    qualityEl.addEventListener('input', updateQuality);
+    updateQuality();
+
+    function loadImage(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => res({ img, url });
+        img.onerror = () => rej(new Error('Cannot read ' + file.name));
+        img.src = url;
+      });
+    }
+
+    function toBlob(canvas, type, q) {
+      return new Promise(res => canvas.toBlob(res, type, q));
+    }
+
+    document.getElementById('go').addEventListener('click', async function () {
+      const files = Array.from(document.getElementById('file').files);
+      if (!files.length) return alert('Choose at least one image first');
+
+      const type = formatEl.value;
+      const q = parseFloat(qualityEl.value);
+      const results = document.getElementById('results');
+      const info = document.getElementById('info');
+      results.innerHTML = '';
+      info.textContent = 'Converting...';
+
+      let done = 0;
+      for (const file of files) {
+        try {
+          const { img, url } = await loadImage(file);
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const ctx = c.getContext('2d');
+
+          // JPG has no transparency, so put a white background behind it
+          if (type === 'image/jpeg') {
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, c.width, c.height);
+          }
+          ctx.drawImage(img, 0, 0);
+
+          const blob = await toBlob(c, type, type === 'image/png' ? undefined : q);
+          const outUrl = URL.createObjectURL(blob);
+          const newName = file.name.replace(/\.[^.]+$/, '') + '.' + ext[type];
+
+          const row = document.createElement('div');
+          row.className = 'res';
+          row.innerHTML =
+            '<img src="' + outUrl + '">' +
+            '<div class="meta"><b></b>' +
+            (file.size / 1024).toFixed(0) + ' KB → ' + (blob.size / 1024).toFixed(0) + ' KB</div>' +
+            '<a class="btn" download>Download</a>';
+          row.querySelector('b').textContent = newName;
+          const a = row.querySelector('a');
+          a.href = outUrl;
+          a.download = newName;
+          results.appendChild(row);
+
+          URL.revokeObjectURL(url);
+          done++;
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+      info.textContent = 'Done! ' + done + ' of ' + files.length + ' image(s) converted.';
+    });
+  </script>
+</body>
+</html>

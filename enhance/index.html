@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Photo Enhancer – Upscale to HD and 4K Online – ImageFix</title>
+  <meta name="description" content="Enhance photos online for free. Upscale to HD or 4K, sharpen and improve quality in seconds. No upload, 100% private.">
+  <link rel="canonical" href="https://imagefix.com/enhance/">
+  <meta property="og:title" content="Free Photo Enhancer – Upscale to HD and 4K – ImageFix">
+  <meta property="og:description" content="Upscale photos to HD or 4K and sharpen them online for free. Fast and private.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; align-items: center; }
+    select { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .compare figure { background: #f3f4f6; border-radius: 8px; padding: 8px; text-align: center; }
+    .compare img { margin: 0; max-height: 360px; object-fit: contain; }
+    .compare figcaption { font-size: .85rem; color: #4b5563; margin-top: 6px; }
+    @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="../index.html">Image<span>Fix</span></a>
+    <nav>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Photo Enhancer – HD and 4K</h1>
+    <p>Upscale and sharpen your photo in seconds. Your photo never leaves your device.</p>
+
+    <div class="card">
+      <input type="file" id="file" accept="image/*">
+
+      <div class="row">
+        <label>Output size:
+          <select id="target">
+            <option value="1920">HD (1920 px)</option>
+            <option value="3840" selected>4K (3840 px)</option>
+            <option value="2x">2× original</option>
+            <option value="orig">Keep original size</option>
+          </select>
+        </label>
+
+        <label>Format:
+          <select id="format">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>Sharpen: <input type="range" id="sharp" min="0" max="1" step="0.05" value="0.4"></label>
+        <label>Brightness: <input type="range" id="bright" min="-30" max="30" step="1" value="0"></label>
+        <label>Contrast: <input type="range" id="contrast" min="-30" max="30" step="1" value="0"></label>
+      </div>
+
+      <button id="go">Enhance</button>
+      <p id="info"></p>
+
+      <div id="result" style="display:none">
+        <div class="compare">
+          <figure><img id="before"><figcaption id="cbefore">Before</figcaption></figure>
+          <figure><img id="after"><figcaption id="cafter">After</figcaption></figure>
+        </div>
+        <a id="dl" class="btn" download="enhanced.jpg">Download</a>
+      </div>
+    </div>
+
+    <section class="seo">
+      <h2>How to enhance a photo and upscale it to HD or 4K</h2>
+      <ol>
+        <li>Click <b>Choose File</b> and select your photo.</li>
+        <li>Choose HD, 4K, 2× or the original size.</li>
+        <li>Adjust sharpness, brightness and contrast if you like.</li>
+        <li>Click <b>Enhance</b>, compare before and after, and download.</li>
+      </ol>
+
+      <h2>What does this tool do?</h2>
+      <p>It enlarges your photo in smooth steps and sharpens the details, so the picture looks crisper at a bigger size. It works best on photos that are slightly small or soft. It does not invent missing detail, so very blurry images will improve only a little.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details><summary>How do I make a photo 4K?</summary>
+        <p>Upload the photo, choose 4K (3840 px on the long side), and click Enhance.</p></details>
+      <details><summary>Will enhancing make a blurry photo sharp?</summary>
+        <p>It adds sharpness and size, but it can't recover detail that was never captured.</p></details>
+      <details><summary>Are my photos uploaded?</summary>
+        <p>No. Enhancing runs in your browser, so your photos stay on your device.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="../compress/">Compress</a>
+      <a href="../convert/">Convert</a>
+      <a href="../photo-to-pdf/">Photo to PDF</a>
+      <a href="../passport-photo/">Passport Photo</a>
+      <a href="../enhance/">Enhance</a>
+    </p>
+    <p>© 2026 ImageFix. Free online photo tools. Most tools run in your browser, so your photos stay on your device.</p>
+  </footer>
+
+  <script>
+    const MAX_SIDE = 3840;  // never go above 4K (keeps browsers from crashing)
+    let srcImg = null, srcName = 'photo';
+
+    document.getElementById('file').addEventListener('change', function (e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      srcName = f.name.replace(/\.[^.]+$/, '');
+      const img = new Image();
+      img.onload = function () { srcImg = img; };
+      img.src = URL.createObjectURL(f);
+    });
+
+    // Upscale in steps of at most 2x (gives smoother results than one big jump)
+    function upscale(img, tw, th) {
+      let cur = document.createElement('canvas');
+      cur.width = img.naturalWidth;
+      cur.height = img.naturalHeight;
+      cur.getContext('2d').drawImage(img, 0, 0);
+
+      while (cur.width < tw || cur.height < th) {
+        const nw = Math.min(cur.width * 2, tw);
+        const nh = Math.min(cur.height * 2, th);
+        const next = document.createElement('canvas');
+        next.width = nw;
+        next.height = nh;
+        const x = next.getContext('2d');
+        x.imageSmoothingEnabled = true;
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(cur, 0, 0, nw, nh);
+        cur = next;
+      }
+      return cur;
+    }
+
+    // Sharpen + brightness + contrast in one pass over the pixels
+    function applyFilters(canvas, sharp, bright, contrast) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const src = ctx.getImageData(0, 0, w, h);
+      const out = ctx.createImageData(w, h);
+      const s = src.data, o = out.data;
+
+      const cf = (259 * (contrast + 255)) / (255 * (259 - contrast)); // contrast factor
+      const a = sharp;                                                 // sharpen amount
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            let v = s[i + c];
+            if (a > 0 && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+              const n = s[i - w * 4 + c], so = s[i + w * 4 + c];
+              const wv = s[i - 4 + c], e = s[i + 4 + c];
+              v = v * (1 + 4 * a) - a * (n + so + wv + e);
+            }
+            v = cf * (v - 128) + 128 + bright;
+            o[i + c] = v < 0 ? 0 : v > 255 ? 255 : v;
+          }
+          o[i + 3] = s[i + 3];
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+
+    document.getElementById('go').addEventListener('click', function () {
+      if (!srcImg) return alert('Choose a photo first');
+      const info = document.getElementById('info');
+      info.textContent = 'Enhancing...';
+
+      // let the browser paint "Enhancing..." before the heavy work starts
+      setTimeout(function () {
+        const t0 = performance.now();
+        const iw = srcImg.naturalWidth, ih = srcImg.naturalHeight;
+        const target = document.getElementById('target').value;
+        let scale;
+
+        if (target === 'orig') scale = 1;
+        else if (target === '2x') scale = 2;
+        else scale = Number(target) / Math.max(iw, ih);   // fit the long side to HD/4K
+
+        // never shrink the photo, never exceed 4K
+        scale = Math.max(1, scale);
+        scale = Math.min(scale, MAX_SIDE / Math.max(iw, ih));
+        scale = Math.max(1, scale);
+
+        const tw = Math.round(iw * scale), th = Math.round(ih * scale);
+        const canvas = upscale(srcImg, tw, th);
+        applyFilters(
+          canvas,
+          parseFloat(document.getElementById('sharp').value),
+          parseInt(document.getElementById('bright').value),
+          parseInt(document.getElementById('contrast').value)
+        );
+
+        const type = document.getElementById('format').value;
+        const ext = type === 'image/png' ? 'png' : 'jpg';
+
+        canvas.toBlob(function (blob) {
+          const url = URL.createObjectURL(blob);
+          document.getElementById('before').src = srcImg.src;
+          document.getElementById('after').src = url;
+          document.getElementById('cbefore').textContent = 'Before: ' + iw + ' × ' + ih;
+          document.getElementById('cafter').textContent =
+            'After: ' + tw + ' × ' + th + ' (' + (blob.size / 1024 / 1024).toFixed(2) + ' MB)';
+          const dl = document.getElementById('dl');
+          dl.href = url;
+          dl.download = srcName + '-enhanced.' + ext;
+          document.getElementById('result').style.display = 'block';
+          info.textContent = 'Done in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' seconds.';
+        }, type, 0.95);
+      }, 30);
+    });
+  </script>
+</body>
+</html>
